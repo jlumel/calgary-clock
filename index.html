@@ -66,6 +66,7 @@
     .hm {
       font-size: clamp(3rem, 15vw, 15rem);
       font-weight: 600;
+      line-height: 0.85;
       color: var(--clock-hm);
     }
 
@@ -78,9 +79,22 @@
       font-weight: 500;
       color: var(--clock-sec);
       margin-left: clamp(0.35rem, 1.2vw, 1rem);
-      margin-top: 0.08em;
-      line-height: 1;
+      margin-top: clamp(0.14rem, 0.7vw, 0.7rem);
+      line-height: 0.85;
       letter-spacing: -0.02em;
+    }
+
+    @supports (text-box-trim: trim-both) {
+      .hm,
+      .sec {
+        text-box-trim: trim-both;
+        text-box-edge: cap alphabetic;
+        line-height: 1;
+      }
+
+      .sec {
+        margin-top: 0;
+      }
     }
 
     .date {
