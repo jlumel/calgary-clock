@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clock</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090a0d;
+      --text-primary: #f4f5f7;
+      --text-secondary: #a1a7b3;
+      --text-muted: #8b92a0;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: clamp(1rem, 4vw, 3rem);
+      overflow: hidden;
+    }
+
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(0.75rem, 2.5vw, 1.75rem);
+      user-select: none;
+    }
+
+    .clock {
+      display: inline-flex;
+      align-items: baseline;
+      justify-content: center;
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .hm {
+      font-size: clamp(4.25rem, 20vw, 16rem);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .sec {
+      font-size: clamp(1.25rem, 4.5vw, 3.75rem);
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: clamp(0.35rem, 1.2vw, 1rem);
+      letter-spacing: -0.02em;
+    }
+
+    .date {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 0.35em 0.65em;
+      font-size: clamp(1.125rem, 3.2vw, 2.25rem);
+      font-weight: 400;
+      letter-spacing: 0.01em;
+      color: var(--text-secondary);
+      line-height: 1.25;
+    }
+
+    .date-weekday {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .date-sep {
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 480px) {
+      .date {
+        flex-direction: column;
+        align-items: center;
+        gap: 0.2rem;
+      }
+
+      .date-sep {
+        display: none;
+      }
+    }
+
+    @media (forced-colors: active) {
+      :root {
+        --bg: Canvas;
+        --text-primary: CanvasText;
+        --text-secondary: CanvasText;
+        --text-muted: GrayText;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <time id="clock" class="clock" aria-live="off">
+      <span id="hm" class="hm">--:--</span><span id="sec" class="sec">--</span>
+    </time>
+    <time id="date" class="date" aria-live="off">
+      <span id="weekday" class="date-weekday"></span>
+      <span class="date-sep" aria-hidden="true">·</span>
+      <span id="fulldate"></span>
+    </time>
+  </main>
+
+  <script>
+    (() => {
+      const TIME_ZONE = "America/Edmonton";
+
+      const clockEl = document.getElementById("clock");
+      const hmEl = document.getElementById("hm");
+      const secEl = document.getElementById("sec");
+      const dateEl = document.getElementById("date");
+      const weekdayEl = document.getElementById("weekday");
+      const fullDateEl = document.getElementById("fulldate");
+
+      const timeFormatter = new Intl.DateTimeFormat("en-CA", {
+        timeZone: TIME_ZONE,
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      });
+
+      const weekdayFormatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_ZONE,
+        weekday: "long"
+      });
+
+      const monthDayYearFormatter = new Intl.DateTimeFormat("en-US", {
+        timeZone: TIME_ZONE,
+        month: "long",
+        day: "numeric",
+        year: "numeric"
+      });
+
+      let lastDateKey = "";
+      let timerId = null;
+
+      function getParts(now) {
+        const zdt = typeof Temporal !== "undefined"
+          ? Temporal.Now.zonedDateTimeISO(TIME_ZONE)
+          : null;
+        const instantMs = zdt ? zdt.epochMilliseconds : now.getTime();
+        const parts = timeFormatter.formatToParts(instantMs);
+        const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+        const dateKey = zdt
+          ? zdt.toPlainDate().toString()
+          : now.toLocaleDateString("en-CA", { timeZone: TIME_ZONE });
+        return {
+          hh: map.hour,
+          mm: map.minute,
+          ss: map.second,
+          dateKey,
+          iso: dateKey,
+          zdt,
+          now
+        };
+      }
+
+      function render() {
+        const { hh, mm, ss, dateKey, iso, zdt, now } = getParts(new Date());
+
+        hmEl.textContent = `${hh}:${mm}`;
+        secEl.textContent = ss;
+        clockEl.dateTime = `${iso}T${hh}:${mm}:${ss}`;
+
+        if (dateKey !== lastDateKey) {
+          lastDateKey = dateKey;
+          weekdayEl.textContent = zdt
+            ? zdt.toLocaleString("en-US", { weekday: "long" })
+            : weekdayFormatter.format(now);
+          fullDateEl.textContent = zdt
+            ? zdt.toLocaleString("en-US", { month: "long", day: "numeric", year: "numeric" })
+            : monthDayYearFormatter.format(now);
+          dateEl.dateTime = iso;
+        }
+      }
+
+      function scheduleNextTick() {
+        clearTimeout(timerId);
+        render();
+        const msUntilNextSecond = 1000 - (Date.now() % 1000);
+        timerId = setTimeout(scheduleNextTick, msUntilNextSecond);
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          scheduleNextTick();
+        }
+      });
+
+      scheduleNextTick();
+    })();
+  </script>
+</body>
+</html>
