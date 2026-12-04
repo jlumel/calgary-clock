@@ -36,24 +36,26 @@
     body {
       min-height: 100dvh;
       display: grid;
-      place-items: center;
-      padding: clamp(1rem, 4vw, 3rem);
+      align-items: center;
+      justify-items: start;
+      padding: clamp(1rem, 3.5vw, 3rem);
       overflow: hidden;
     }
 
     main {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: clamp(0.75rem, 2.5vw, 1.75rem);
+      align-items: flex-start;
+      text-align: left;
+      max-width: 100%;
+      gap: clamp(0.75rem, 2.2vw, 1.75rem);
       user-select: none;
     }
 
     .clock {
       display: inline-flex;
       align-items: flex-start;
-      justify-content: center;
+      justify-content: flex-start;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
       line-height: 0.92;
@@ -61,13 +63,13 @@
     }
 
     .hm {
-      font-size: clamp(4.25rem, 20vw, 16rem);
+      font-size: clamp(4.25rem, 15vw, 15rem);
       font-weight: 600;
       color: var(--clock-hm);
     }
 
     .sec {
-      font-size: clamp(1.25rem, 4.5vw, 3.75rem);
+      font-size: clamp(1.5rem, 4.8vw, 4.75rem);
       font-weight: 500;
       color: var(--clock-sec);
       margin-left: clamp(0.35rem, 1.2vw, 1rem);
@@ -80,9 +82,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      justify-content: center;
+      justify-content: flex-start;
       gap: 0.35em 0.65em;
-      font-size: clamp(1.125rem, 3.2vw, 2.25rem);
+      font-size: clamp(1.25rem, 3vw, 2.5rem);
       font-weight: 400;
       letter-spacing: 0.01em;
       color: var(--text-secondary);
@@ -101,7 +103,7 @@
     @media (max-width: 480px) {
       .date {
         flex-direction: column;
-        align-items: center;
+        align-items: flex-start;
         gap: 0.2rem;
       }
 
