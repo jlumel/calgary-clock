@@ -11,6 +11,8 @@
       --text-primary: #f4f5f7;
       --text-secondary: #a1a7b3;
       --text-muted: #8b92a0;
+      --clock-hm: #9155ff;
+      --clock-sec: #52ff47;
     }
 
     *,
@@ -50,7 +52,7 @@
 
     .clock {
       display: inline-flex;
-      align-items: baseline;
+      align-items: flex-start;
       justify-content: center;
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
@@ -61,14 +63,16 @@
     .hm {
       font-size: clamp(4.25rem, 20vw, 16rem);
       font-weight: 600;
-      color: var(--text-primary);
+      color: var(--clock-hm);
     }
 
     .sec {
       font-size: clamp(1.25rem, 4.5vw, 3.75rem);
       font-weight: 500;
-      color: var(--text-muted);
+      color: var(--clock-sec);
       margin-left: clamp(0.35rem, 1.2vw, 1rem);
+      margin-top: 0.08em;
+      line-height: 1;
       letter-spacing: -0.02em;
     }
 
@@ -112,6 +116,8 @@
         --text-primary: CanvasText;
         --text-secondary: CanvasText;
         --text-muted: GrayText;
+        --clock-hm: CanvasText;
+        --clock-sec: CanvasText;
       }
     }
   </style>
